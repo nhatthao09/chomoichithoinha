@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎡 Web cho mỗi chị</title>
+<style>
+:root{
+  --bg1:#fff0f6; --bg2:#ffe6f2;
+  --card:#ffffffcc; --shadow:0 10px 30px rgba(0,0,0,.08);
+  --pink:#ec4899;
+}
+body{
+  margin:0; font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+  color:#333; overflow-x:hidden;
+}
+header{
+  padding:20px; text-align:center;
+  position:sticky; top:0; background:linear-gradient(90deg,#fff0f6,#ffe6f2);
+  z-index:5; border-bottom:2px solid #fbcfe8;
+}
+h1{font-size:22px;margin:0;color:var(--pink)}
+.wrap{max-width:820px;margin:auto;padding:20px;display:grid;gap:20px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);animation:fadeIn 0.8s ease;}
+h3{margin-top:0}
+button{
+  padding:8px 14px;border:none;border-radius:12px;
+  cursor:pointer;background:var(--pink);color:#fff;font-size:14px;
+  margin:4px 2px;transition:transform .2s, background .3s, color .3s, opacity .3s;
+}
+button:hover{transform:scale(1.05)}
+button.ghost{background:#fdf2f8;color:var(--pink)}
+.popup{
+  margin-top:10px;padding:10px;background:#fce7f3;
+  border-radius:12px;font-size:14px;display:inline-block;
+  opacity:0; transform:translateY(10px); transition:opacity 0.6s, transform 0.6s;
+}
+
+/* rain */
+.rain{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.fallItem{position:absolute;font-size:18px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(30deg);opacity:.85}}
+
+/* wheel */
+.wheel{
+  width:240px;height:240px;border-radius:50%;margin:0 auto;position:relative;
+  overflow:hidden;transform:rotate(0deg);
+  transition:transform 4s cubic-bezier(.17,.67,.83,.67);
+  border:4px solid #f9a8d4;
+}
+.wheel span{
+  position:absolute;width:50%;height:50%;display:flex;
+  align-items:center;justify-content:flex-end;
+  transform-origin:100% 100%; font-size:14px;padding:4px;
+  color:#fff;font-weight:bold;text-shadow:1px 1px 2px #0003;
+  border-radius:0 50% 0 0;
+}
+
+/* pointer */
+.pointer{
+  width:0;height:0;border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:20px solid #ec4899;
+  margin:10px auto;
+  animation: blink 1s infinite;
+}
+@keyframes blink {0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* fireworks */
+@keyframes flyUp{
+  0%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-100vh) scale(1.5);opacity:0}
+}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media(max-width:600px){
+  h1{font-size:18px}
+  .wheel{width:180px;height:180px}
+  .wheel span{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div class="rain" id="rain"></div>
+<header>
+  <h1> 🐵 Ở đây toàn sự cute của iemm thôi 🐵 </h1>
+  <button id="toggleMusic" class="ghost">▶ Nhạc nền</button>
+</header>
+<main class="wrap">
+
+<!-- 1. Catch the Hearts -->
+<section class="card">
+<h3>💖 1 — Catch the Hearts</h3>
+<p>Nhấn vào trái tim rơi xuống để nhận lời nhắn dễ thương.</p>
+<div id="heartGame" style="height:150px;position:relative;background:#fdf2f8;border-radius:12px;overflow:hidden"></div>
+<div class="popup" id="heartMsg">Chuẩn bị bắt tim nào…</div>
+</section>
+
+<!-- 2. Click the Monkey -->
+<section class="card">
+<h3>🐵 2 — Click the Monkey</h3>
+<p>Chạm vào khỉ khi nó nhảy để nhận lời nhắn nhó.</p>
+<div style="height:180px;position:relative">
+  <div id="monkeyArea" style="position:absolute;inset:0"></div>
+</div>
+<div class="popup" id="monkeyMsg">Chuẩn bị bắt được khỉ nào 🙊</div>
+</section>
+
+<!-- 3. Memory Flip -->
+<section class="card">
+<h3>🃏 3 — Memory Flip</h3>
+<p>Lật thẻ tìm cặp đôi. Khi thắng sẽ có lời nhắn cho chị.</p>
+<div id="memoryGame" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+<div class="popup" id="memoryMsg">Chơi thử xem chị ơi.</div>
+</section>
+
+<!-- 4. Balloon Pop -->
+<section class="card">
+<h3>🎈 4 — Balloon Pop</h3>
+<p>Bấm vào bóng bay để xem bất ngờ.</p>
+<div id="balloonArea" style="height:150px;position:relative;background:#e0f2fe;border-radius:12px;overflow:hidden"></div>
+<div class="popup" id="balloonMsg">Bóng bay chưa nổ 🎈</div>
+</section>
+
+<!-- 5. Quiz Thả Thính -->
+<section class="card">
+<h3>😏 5 — Quiz Thả Thính</h3>
+<p>Chị trả lời thử vài câu nha.</p>
+<div id="quiz"></div>
+<div class="popup" id="quizMsg">Đáp án nào em cũng “gài” hết 😘</div>
+</section>
+
+<!-- 6. Spin the Wheel -->
+<section class="card">
+<h3>🎡 6 — Spin the Wheel</h3>
+<p>Quay thử xem chị nhận được gì từ em.</p>
+<div class="pointer" id="pointer"></div>
+<div class="wheel" id="wheel"></div>
+<button id="spinBtn">Quay ngay 🎉</button>
+<div class="popup" id="wheelMsg">Chưa quay lần nào.</div>
+</section>
+
+</main>
+
+<audio id="bgm" loop>
+  <source src="nhe.mp4" type="audio/mpeg">
+</audio>
+
+<script>
+// rain
+const rain=document.getElementById('rain');
+function spawnFall(){
+  const el=document.createElement('div');
+  el.className='fallItem';
+  el.textContent=['🧸','🐱','🌻'][Math.floor(Math.random()*3)];
+  el.style.left=Math.random()*100+'vw';
+  el.style.fontSize=14+Math.random()*20+'px';
+  el.style.animationDuration=4+Math.random()*4+'s';
+  rain.appendChild(el);
+  setTimeout(()=>el.remove(),9000);
+}
+setInterval(spawnFall,350);
+
+// music
+const bgm=document.getElementById('bgm');
+const toggleMusic=document.getElementById('toggleMusic');
+let playing=false;
+function startMusic(){if(!playing){bgm.play().catch(()=>{}); toggleMusic.textContent='⏸ Dừng nhạc'; playing=true;}}
+toggleMusic.onclick=()=>{if(!playing){startMusic();}else{bgm.pause();toggleMusic.textContent='▶ Nhạc nền';playing=false;}};
+document.body.addEventListener("click",startMusic,{once:true});
+
+// helper: show next message in list
+function showNextMessage(msgElem,msgList){
+  if(!msgElem.dataset.index) msgElem.dataset.index=0;
+  let idx=parseInt(msgElem.dataset.index);
+  msgElem.textContent=msgList[idx];
+  msgElem.style.opacity=1; msgElem.style.transform='translateY(0)';
+  idx++; if(idx>=msgList.length) idx=0; // quay lại đầu khi hết
+  msgElem.dataset.index=idx;
+}
+
+// 1) Catch the Hearts
+(function(){
+const area=document.getElementById('heartGame'); const msg=document.getElementById('heartMsg');
+const texts=["Mỗi tim em thả đều muốn chị vui thêm một chút 💖","Chị bắt được tim thì nhớ giữ luôn nụ cười nha 🌸","Tim này nhỏ thôi, nhưng lời chúc cho chị thì lớn lắm ✨","Mỗi trái tim rơi xuống là em đang nghĩ tới chị đó 🫶","Chị bắt tim nào cũng là lời nhắn 'chị đừng có rời xa em nhó' 💌"];
+function spawn(){
+  const h=document.createElement('div'); h.textContent='💖'; h.style.position='absolute';
+  h.style.left=Math.random()*90+'%'; h.style.fontSize='24px'; h.style.cursor='pointer'; h.style.top='-20px';
+  area.appendChild(h); let top=-20;
+  const fall=setInterval(()=>{top+=2;h.style.top=top+'px';if(top>130){h.remove();clearInterval(fall)}},50);
+  h.onclick=()=>{showNextMessage(msg,texts); h.remove(); clearInterval(fall);}
+}
+setInterval(spawn,1000);
+})();
+
+// 2) Click the Monkey
+(function(){
+const area=document.getElementById('monkeyArea'); const msg=document.getElementById('monkeyMsg');
+const emojis=['🐵','🙈','🙊'];
+const texts=["Chị nhanh tay quá, ngoài tim em chị cũng bắt được đó 💖","Khỉ chạy lung tung chứ em thì chỉ chạy theo chị thôi 🙊","Khỉ nhảy lộn xộn, còn em chỉ nhảy vào lòng chị thôi 🫂","Khỉ không biết gì hết, chỉ biết chị là đáng yêu nhất 🌟","Khỉ vui là nhờ gặp chị, em vui là nhờ có chị trong tim 🫂","Chị cười một cái, thế giới em rực rỡ liền ✨","Khỉ nhảy nhót, em cũng nhảy lên vì nhớ chị quá 🐵💓"];
+let monkey=null;
+function spawn(){if(monkey) monkey.remove();
+  monkey=document.createElement('div');
+  monkey.style.position='absolute'; monkey.style.fontSize='46px';
+  monkey.style.left=(Math.random()*60+10)+'%'; monkey.style.top=(Math.random()*60+10)+'%';
+  monkey.textContent=emojis[Math.floor(Math.random()*emojis.length)]; monkey.style.cursor='pointer';
+  area.appendChild(monkey);
+  monkey.onclick=()=>{showNextMessage(msg,texts); monkey.remove(); monkey=null;}
+}
+spawn(); setInterval(()=>{if(!monkey) spawn();},2000);
+})();
+
+// 3) Memory Flip
+(function(){
+const area=document.getElementById('memoryGame'); const msg=document.getElementById('memoryMsg');
+const icons=['💖','🐱','🌸','🐵']; const cards=[...icons,...icons].sort(()=>Math.random()-.5);
+let flipped=[],done=0; const texts=["Em lỡ mê chị quá chời rồi 🥰"];
+cards.forEach(c=>{
+  const el=document.createElement('button'); el.textContent='❓'; el.style.fontSize='22px'; el.style.height='60px'; area.appendChild(el);
+  el.onclick=()=>{
+    if(flipped.length<2 && el.textContent==='❓'){ el.textContent=c; flipped.push({el,c});
+      if(flipped.length==2){ if(flipped[0].c===flipped[1].c){done+=2; flipped=[]; if(done===cards.length){showNextMessage(msg,texts);}} else{setTimeout(()=>{flipped.forEach(f=>f.el.textContent='❓'); flipped=[];},800);} }
+    }
+  }
+});
+})();
+
+// 4) Balloon Pop
+(function(){
+const area=document.getElementById('balloonArea'); const msg=document.getElementById('balloonMsg');
+const texts=["Boom 💥 Bóng bay nổ, mà chị vẫn xinh quá 😘","Bóng bay bay lên giống tâm trạng em khi thấy chị 💓","Chị nổ bóng bay, em nổ tim 💖", "Mỗi click là một lời nhắn ngọt ngào từ em 🍬", "Bóng bay tung tăng, em cũng tung tim theo 🫶","Nổ bóng bay thôi, nhưng niềm vui em gửi là thật 😍"];
+function spawn(){
+  const b=document.createElement('div'); b.textContent='🎈';
+  b.style.position='absolute'; b.style.left=Math.random()*90+'%'; b.style.top='120px'; b.style.fontSize='28px'; b.style.cursor='pointer';
+  area.appendChild(b); let top=120;
+  const up=setInterval(()=>{top-=2;b.style.top=top+'px';if(top<-30){b.remove();clearInterval(up)}},60);
+  b.onclick=()=>{showNextMessage(msg,texts); b.remove(); clearInterval(up);}
+}
+setInterval(spawn,1500);
+})();
+
+// 5) Quiz Thả Thính
+(function(){
+const quiz=document.getElementById('quiz'); const msg=document.getElementById('quizMsg');
+const qs=[{q:"Chị thích gì nhất?",a:["Đi chơi với em","Đi ăn với em","Đi với em"]},{q:"Nếu em rủ đi cafe, chị sẽ?",a:["Đi liền","Còn hỏi gì nữa","Bắt em trả tiền 😝"]}];
+qs.forEach(x=>{
+  const p=document.createElement('p'); p.textContent=x.q; quiz.appendChild(p);
+  const btnGroup=document.createElement('div'); btnGroup.style.marginBottom='12px';
+  x.a.forEach(ans=>{
+    const b=document.createElement('button'); b.textContent=ans;
+    b.onclick=()=>{showNextMessage(msg,["Em biết chị chọn gì cũng dễ thương hết 😘"]);
+      b.style.background='#ffccf0'; b.style.color='#c9007f'; b.style.fontWeight='bold';
+      btnGroup.querySelectorAll('button').forEach(btn=>{if(btn!==b){btn.style.opacity=0.5; btn.style.cursor='not-allowed';}});
+    };
+    btnGroup.appendChild(b);
+  });
+  quiz.appendChild(btnGroup);
+});
+})();
+
+// 6) Spin the Wheel
+(function(){
+const wheel=document.getElementById('wheel'); const btn=document.getElementById('spinBtn'); const msg=document.getElementById('wheelMsg');
+const prizes=["🧋 Trà sữa free 😆 — uống xong nhớ nghĩ tới em nha","🧸 Một món quà bất ngờ từ iem","🎶 Một bài hát tình cảm — em hát dở cũng cười thôi 😝"," 😝 Một trái tim hổng bao giờ lừa dối chị 😝","📸 Buổi chụp ảnh chung — cười thật tươi nhé","💌 Phiếu ôm bất cứ lúc nào — chỉ cần ra hiệu là em đến"];
+const colors=['#f87171','#fb923c','#fbbf24','#34d399','#60a5fa','#a78bfa'];
+prizes.forEach((p,i)=>{const s=document.createElement('span');s.innerText=p;s.style.background=colors[i];s.style.transform=`rotate(${i*60}deg) translate(0,-100%)`; wheel.appendChild(s);});
+let spinning=false,currentDeg=0;
+btn.onclick=()=>{
+  if(spinning) return; spinning=true;
+  const extra=360*5; const rand=Math.floor(Math.random()*360); currentDeg+=extra+rand;
+  wheel.style.transition="transform 4s cubic-bezier(.17,.67,.83,.67)";
+  wheel.style.transform=`rotate(${currentDeg}deg)`;
+  setTimeout(()=>{
+    const finalDeg=currentDeg%360; const index=Math.floor((360-finalDeg)/60)%6; const prize=prizes[index];
+    wheel.style.transition="transform 0.2s"; wheel.style.transform=`rotate(${currentDeg+5}deg)`;
+    setTimeout(()=>{wheel.style.transform=`rotate(${currentDeg-5}deg)`;
+      setTimeout(()=>{wheel.style.transform=`rotate(${currentDeg}deg)`; spinning=false;
+        showNextMessage(msg,[`🎁 Chúc mừng chị trúng: ${prize}`]);
+        launchFireworks();
+      },200);},200);
+  },4200);
+};
+function launchFireworks(){
+  for(let i=0;i<20;i++){const f=document.createElement("div");f.textContent="✨";f.style.position="fixed";f.style.left=Math.random()*100+"vw"; f.style.top="100vh"; f.style.fontSize=20+Math.random()*20+"px"; f.style.animation=`flyUp ${1+Math.random()}s ease-out forwards`; document.body.appendChild(f); setTimeout(()=>f.remove(),2000);}
+}
+})();
+</script>
+</body>
+</html>
